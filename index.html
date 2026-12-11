@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>NetFilla — The Best Free Movie, TV Series & Live TV App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
+        @import url('https://fonts.cdnfonts.com/css/akira-expanded');
+
+        :root {
+            --primary-red: #E50914;
+            --bg-black: #000000;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-black);
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .font-akira {
+            font-family: 'Akira Expanded', sans-serif;
+            letter-spacing: 0.04em;
+        }
+
+        /* Exact iOS Glass Morphism from NetFilla */
+        .ios-glass {
+            background: rgba(20, 20, 20, 0.65);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        .ios-glass-heavy {
+            background: rgba(10, 10, 10, 0.88);
+            backdrop-filter: blur(40px);
+            -webkit-backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .ios-glass-light {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* --- CINEMATIC LIGHT EFFECTS --- */
+        .ambient-light-red {
+            background: radial-gradient(circle, rgba(229, 9, 20, 0.34) 0%, rgba(229, 9, 20, 0.08) 44%, transparent 72%);
+            filter: blur(55px);
+            pointer-events: none;
+            animation: breatheLight 7s ease-in-out infinite alternate;
+        }
+
+        .ambient-light-white {
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 45%, transparent 72%);
+            filter: blur(60px);
+            pointer-events: none;
+            animation: breatheLight 9s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes breatheLight {
+            0% { opacity: 0.65; transform: scale(0.94); }
+            100% { opacity: 1; transform: scale(1.08); }
+        }
+
+        /* Horizontal light beam divider */
+        .light-beam-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(229, 9, 20, 0.7) 50%, transparent 100%);
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.5);
+        }
+
+        /* Interactive Spotlight Glow on Cards */
+        .spotlight-card {
+            position: relative;
+            overflow: hidden;
+            --mouse-x: 50%;
+            --mouse-y: 50%;
+        }
+
+        .spotlight-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(
+                360px circle at var(--mouse-x) var(--mouse-y),
+                rgba(229, 9, 20, 0.2),
+                rgba(255, 255, 255, 0.05) 42%,
+                transparent 72%
+            );
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .spotlight-card:hover::before {
+            opacity: 1;
+        }
+
+        .spotlight-card > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Subtle film grain */
+        .film-grain {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        /* Hero backdrop crossfade */
+        .hero-bg-img {
+            transition: opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1), transform 8s ease-out;
+        }
+
+        /* Scroll Reveal */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Poster card interactions with crimson rim glow */
+        .poster-card {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease, box-shadow 0.35s ease;
+        }
+        .poster-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            border-color: rgba(229, 9, 20, 0.6);
+            box-shadow: 0 14px 35px -8px rgba(229, 9, 20, 0.4);
+        }
+
+        /* Infinite Marquee */
+        @keyframes marqueeLeft {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        @keyframes marqueeRight {
+            0% { transform: translateX(-50%); }
+            100% { transform: translateX(0); }
+        }
+        .marquee-track-left {
+            display: flex;
+            width: max-content;
+            animation: marqueeLeft 46s linear infinite;
+        }
+        .marquee-track-right {
+            display: flex;
+            width: max-content;
+            animation: marqueeRight 52s linear infinite;
+        }
+        .marquee-wrapper:hover .marquee-track-left,
+        .marquee-wrapper:hover .marquee-track-right {
+            animation-play-state: paused;
+        }
+
+        /* Stroke numbers matching NetFilla Top 10 */
+        .text-stroke-num {
+            font-size: 84px;
+            font-weight: 900;
+            line-height: 0.78;
+            color: transparent;
+            -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.28);
+            font-family: 'Arial Black', Impact, sans-serif;
+            letter-spacing: -4px;
+            user-select: none;
+        }
+        @media (min-width: 640px) {
+            .text-stroke-num { font-size: 98px; }
+        }
+
+        /* Phone Mockup shadow + ambient crimson rim light */
+        .phone-shell {
+            box-shadow:
+                0 30px 80px -15px rgba(0, 0, 0, 0.95),
+                0 0 65px -10px rgba(229, 9, 20, 0.36),
+                0 0 0 1px rgba(255, 255, 255, 0.16),
+                inset 0 0 0 2px rgba(255, 255, 255, 0.05);
+        }
+
+        /* Download button light sweep */
+        .btn-download {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-download::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.65s ease;
+        }
+        .btn-download:hover::after {
+            left: 140%;
+        }
+    </style>
+</head>
+<body class="bg-black text-white pb-20 md:pb-0 selection:bg-[#E50914] selection:text-white">
+
+    <!-- STICKY GLASS NAVIGATION -->
+    <header id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-3 sm:px-6 md:px-8 pt-3 sm:pt-4">
+        <div class="max-w-6xl mx-auto ios-glass-heavy rounded-2xl px-3.5 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between shadow-[0_10px_35px_rgba(0,0,0,0.65)]">
+            <a href="#top" class="flex items-center gap-2 group">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="transition-transform duration-300 group-hover:scale-105 drop-shadow-[0_0_10px_rgba(229,9,20,0.65)]">
+                    <path d="M4 4L9 20L15 4L20 20" stroke="#E50914" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="text-base sm:text-xl font-black tracking-tighter text-[#E50914]">NETFILLA</span>
+            </a>
+
+            <nav class="hidden md:flex items-center gap-7 text-sm font-semibold text-white/70">
+                <a href="#catalog" class="hover:text-white transition-colors">Movies &amp; Series</a>
+                <a href="#channels" class="hover:text-white transition-colors">Live TV Channels</a>
+                <a href="#features" class="hover:text-white transition-colors">Features</a>
+                <a href="#install" class="hover:text-white transition-colors">Install Guide</a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <!-- Mobile Menu Toggle -->
+                <button onclick="toggleMobileMenu()" aria-label="Toggle Menu" class="md:hidden p-2 rounded-xl ios-glass-light text-white/80 hover:text-white">
+                    <svg id="menu-icon-open" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                    <svg id="menu-icon-close" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+
+                <a href="https://www.mediafire.com/file/gyh3wyhr1moklxz/NetFilla.apk/file" target="_blank" rel="noopener noreferrer"
+                   class="btn-download bg-[#E50914] hover:bg-[#c80711] active:scale-95 text-white text-xs sm:text-sm font-bold px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-xl flex items-center gap-1.5 sm:gap-2 transition-all shadow-[0_0_24px_rgba(229,9,20,0.55)]">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Download APK</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Drawer -->
+        <div id="mobile-menu" class="hidden md:hidden mt-2 ios-glass-heavy rounded-2xl p-4 flex-col gap-2 text-sm font-bold border border-white/10">
+            <a href="#catalog" onclick="toggleMobileMenu()" class="px-3 py-2.5 rounded-xl hover:bg-white/10 text-white/85">Movies, Series &amp; Cartoons</a>
+            <a href="#channels" onclick="toggleMobileMenu()" class="px-3 py-2.5 rounded-xl hover:bg-white/10 text-white/85">Live TV Channels</a>
+            <a href="#features" onclick="toggleMobileMenu()" class="px-3 py-2.5 rounded-xl hover:bg-white/10 text-white/85">Why NetFilla</a>
+            <a href="#install" onclick="toggleMobileMenu()" class="px-3 py-2.5 rounded-xl hover:bg-white/10 text-white/85">How to Install APK</a>
+        </div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section id="top" class="relative min-h-screen flex items-center pt-24 sm:pt-28 pb-16 sm:pb-20 overflow-hidden">
+        <!-- Dynamic TMDB Backdrop + Ambient Light Blooms -->
+        <div class="absolute inset-0 z-0">
+            <img id="hero-backdrop-1" src="" alt="" class="hero-bg-img absolute inset-0 w-full h-full object-cover opacity-0 scale-105">
+            <img id="hero-backdrop-2" src="" alt="" class="hero-bg-img absolute inset-0 w-full h-full object-cover opacity-0 scale-105">
+            <!-- Cinematic Vignettes -->
+            <div class="absolute inset-0 bg-gradient-to-b md:bg-gradient-to-r from-black/90 via-black/80 to-black/50"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/80"></div>
+            <div class="absolute inset-0 film-grain pointer-events-none"></div>
+
+            <!-- Ambient Projector Lights -->
+            <div class="ambient-light-red absolute -top-24 -left-24 w-[320px] h-[320px] sm:w-[520px] sm:h-[520px] rounded-full"></div>
+            <div class="ambient-light-red absolute bottom-0 right-0 w-[260px] h-[260px] sm:w-[460px] sm:h-[460px] rounded-full"></div>
+            <div class="ambient-light-white absolute top-1/3 left-1/2 -translate-x-1/2 w-[300px] h-[240px] rounded-full"></div>
+        </div>
+
+        <div class="relative z-10 max-w-6xl mx-auto px-4 sm:px-8 w-full grid lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+            <!-- Left Copy -->
+            <div class="lg:col-span-7 flex flex-col items-start text-left">
+                <div class="inline-flex items-center gap-2 ios-glass-light px-3.5 py-1.5 rounded-full mb-5 shadow-[0_0_25px_rgba(229,9,20,0.22)]">
+                    <span class="w-2 h-2 rounded-full bg-[#E50914] animate-pulse shadow-[0_0_8px_#E50914]"></span>
+                    <span class="text-[11px] sm:text-xs font-bold tracking-wider uppercase text-white/95">100% Free Forever • No Sign-Up Required</span>
+                </div>
+
+                <h1 class="text-[36px] sm:text-5xl lg:text-[62px] font-black tracking-tight leading-[1.02] mb-4 sm:mb-5">
+                    The best free movie app you’ve been waiting for.
+                </h1>
+
+                <p class="text-sm sm:text-lg text-white/75 max-w-xl leading-relaxed mb-6 sm:mb-8 font-normal">
+                    Watch <span class="text-white font-semibold">every latest Movie</span>, binge full <span class="text-white font-semibold">Web Series</span>, enjoy <span class="text-white font-semibold">Cartoons</span>, and tune into <span class="text-white font-semibold">Live TV Channels</span> — all inside one ultra-fast Android app. Totally free, zero ads blocking your play button, and zero login screens.
+                </p>
+
+                <!-- Quick Content Pills -->
+                <div class="flex flex-wrap gap-2 mb-7">
+                    <span class="ios-glass-light text-xs font-bold px-3 py-1.5 rounded-xl text-white/90">Every Movie</span>
+                    <span class="ios-glass-light text-xs font-bold px-3 py-1.5 rounded-xl text-white/90">Full TV Series</span>
+                    <span class="ios-glass-light text-xs font-bold px-3 py-1.5 rounded-xl text-white/90 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#E50914] animate-ping"></span>
+                        Live TV Channels
+                    </span>
+                    <span class="ios-glass-light text-xs font-bold px-3 py-1.5 rounded-xl text-white/90">Cartoons &amp; Anime</span>
+                </div>
+
+                <!-- Primary CTA Row -->
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 w-full sm:w-auto mb-7">
+                    <a href="https://www.mediafire.com/file/gyh3wyhr1moklxz/NetFilla.apk/file" target="_blank" rel="noopener noreferrer"
+                       class="btn-download bg-[#E50914] hover:bg-[#d10812] active:scale-[0.98] text-white font-bold px-7 sm:px-8 py-4 rounded-2xl flex items-center justify-center gap-3 text-sm sm:text-base transition-all shadow-[0_0_38px_rgba(229,9,20,0.6)]">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="7 10 12 15 17 10"></polyline>
+                            <line x1="12" y1="15" x2="12" y2="3"></line>
+                        </svg>
+                        <span>Download NetFilla APK — Free</span>
+                    </a>
+
+                    <a href="#catalog"
+                       class="ios-glass-light hover:bg-white/15 active:scale-[0.98] text-white font-bold px-6 py-4 rounded-2xl flex items-center justify-center gap-2.5 text-sm sm:text-base transition-all">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="white">
+                            <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                        </svg>
+                        <span>Explore Live Catalog</span>
+                    </a>
+                </div>
+
+                <!-- Honest App Specs -->
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-white/60 font-medium">
+                    <span class="flex items-center gap-1.5">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E50914" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Totally Free Forever
+                    </span>
+                    <span class="flex items-center gap-1.5">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#E50914" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Android 7.0+
+                    </span>
+                    <span class="flex items-center gap-1.5 text-white/80">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#E50914]"></span>
+                        Now Playing: <span id="hero-movie-name" class="font-bold text-white truncate max-w-[180px] sm:max-w-none">Loading TMDB...</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Right Interactive Phone UI Preview (Responsive for Mobile + Desktop) -->
+            <div class="lg:col-span-5 flex justify-center lg:justify-end relative mt-2 lg:mt-0">
+                <!-- Glow halo behind phone -->
+                <div class="ambient-light-red absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[260px] h-[420px] sm:w-[340px] sm:h-[520px] rounded-full"></div>
+
+                <div id="phone-mockup" class="phone-shell relative w-[265px] sm:w-[305px] h-[545px] sm:h-[605px] rounded-[40px] sm:rounded-[44px] bg-[#050505] p-2.5 transition-transform duration-300 ease-out z-10">
+                    <!-- Dynamic Island Notch -->
+                    <div class="absolute top-3.5 left-1/2 -translate-x-1/2 w-20 sm:w-24 h-5 sm:h-6 bg-black rounded-full z-30 border border-white/10 flex items-center justify-end px-2.5">
+                        <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-[#E50914]/60"></span>
+                    </div>
+
+                    <!-- Inner App Screen -->
+                    <div class="relative w-full h-full rounded-[31px] sm:rounded-[35px] overflow-hidden bg-black flex flex-col justify-between">
+                        <!-- Mockup Hero Poster -->
+                        <div class="relative h-[62%] w-full overflow-hidden">
+                            <img id="mockup-hero-img" src="" alt="Trending Poster" class="w-full h-full object-cover transition-opacity duration-700">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/60"></div>
+
+                            <!-- App Top Bar -->
+                            <div class="absolute top-8 sm:top-9 left-0 right-0 px-3.5 sm:px-4 flex items-center justify-between">
+                                <div class="flex items-center gap-1.5">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+                                        <path d="M4 4L9 20L15 4L20 20" stroke="#E50914" stroke-width="4"/>
+                                    </svg>
+                                    <span class="text-[11px] sm:text-xs font-black text-[#E50914] tracking-tighter">NETFILLA</span>
+                                </div>
+                                <div class="w-6 h-6 rounded-full bg-black/50 border border-white/20 flex items-center justify-center">
+                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                                </div>
+                            </div>
+
+                            <!-- Mockup Hero Content -->
+                            <div class="absolute bottom-3 left-0 right-0 px-3.5 sm:px-4 text-center">
+                                <h3 id="mockup-hero-title" class="text-lg sm:text-xl font-black uppercase tracking-tight leading-tight mb-1 drop-shadow-lg line-clamp-1">Trending Now</h3>
+                                <p class="text-[8px] sm:text-[9px] font-bold tracking-widest text-white/75 mb-2.5">MOVIES • SERIES • LIVE TV</p>
+                                <div class="flex gap-2">
+                                    <div class="flex-1 bg-white text-black py-1.5 sm:py-2 rounded-lg font-bold text-[10px] sm:text-[11px] flex items-center justify-center gap-1 shadow-[0_0_15px_rgba(255,255,255,0.3)]">
+                                        <svg width="10" height="10" viewBox="0 0 24 24" fill="black"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                                        Play Free
+                                    </div>
+                                    <div class="flex-1 ios-glass-light text-white py-1.5 sm:py-2 rounded-lg font-bold text-[10px] sm:text-[11px] flex items-center justify-center gap-1">
+                                        + My List
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mockup Trending Row -->
+                        <div class="px-3 pt-2 pb-14 flex-1 bg-black">
+                            <p class="text-[10px] sm:text-[11px] font-bold text-white mb-2">Top TV Shows &amp; Channels</p>
+                            <div id="mockup-mini-posters" class="grid grid-cols-3 gap-2">
+                                <div class="aspect-[2/3] rounded-md bg-white/5 animate-pulse"></div>
+                                <div class="aspect-[2/3] rounded-md bg-white/5 animate-pulse"></div>
+                                <div class="aspect-[2/3] rounded-md bg-white/5 animate-pulse"></div>
+                            </div>
+                        </div>
+
+                        <!-- Mockup Bottom Glass Nav -->
+                        <div class="absolute bottom-2.5 left-2.5 right-2.5 ios-glass-heavy rounded-2xl px-3 py-2 flex justify-between items-center text-[8px] font-semibold text-white/50">
+                            <span class="text-white flex flex-col items-center gap-0.5">
+                                <span class="w-1 h-1 rounded-full bg-[#E50914] shadow-[0_0_6px_#E50914]"></span>Home
+                            </span>
+                            <span>Movies</span>
+                            <span>Series</span>
+                            <span>Live TV</span>
+                            <span>My List</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="light-beam-line w-full"></div>
+
+    <!-- LIVE TMDB DOUBLE MARQUEE -->
+    <section class="py-8 sm:py-10 bg-[#050505] overflow-hidden relative">
+        <div class="max-w-6xl mx-auto px-4 sm:px-8 mb-4 sm:mb-5 flex items-center justify-between">
+            <p class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.2em] text-white/50 flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#E50914]"></span>
+                Every Movie &amp; Series • Live TMDB Feed
+            </p>
+            <span class="text-xs text-white/40 hidden sm:inline">Hover to pause</span>
+        </div>
+
+        <div class="marquee-wrapper space-y-3 sm:space-y-4">
+            <div id="marquee-row-1" class="marquee-track-left gap-3 sm:gap-3.5"></div>
+            <div id="marquee-row-2" class="marquee-track-right gap-3 sm:gap-3.5"></div>
+        </div>
+    </section>
+
+    <div class="light-beam-line w-full"></div>
+
+    <!-- INTERACTIVE LIVE CATALOG PREVIEW (MOVIES, SERIES, CARTOONS) -->
+    <section id="catalog" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-8 relative">
+        <div class="ambient-light-red absolute top-10 right-0 w-[280px] h-[280px] sm:w-[400px] sm:h-[400px] rounded-full opacity-50"></div>
+
+        <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-6 mb-7 sm:mb-10 relative z-10">
+            <div>
+                <span class="text-[#E50914] text-xs font-black tracking-[0.2em] uppercase block mb-2">All-In-One Streaming</span>
+                <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight">Every movie &amp; series, ready to play.</h2>
+            </div>
+            <p class="text-white/60 text-sm sm:text-base max-w-md">
+                From Hollywood and Bollywood blockbusters to Tollywood, Korean dramas, and Cartoons — explore what’s streaming free right now.
+            </p>
+        </div>
+
+        <!-- Mobile-friendly Horizontal Scroll Category Bar -->
+        <div class="reveal ios-glass-light rounded-2xl p-1.5 mb-6 sm:mb-8 flex gap-1.5 overflow-x-auto no-scrollbar relative z-10">
+            <button onclick="loadCatalogPreview('trending', this)" class="cat-btn flex-shrink-0 bg-white text-black px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">Trending</button>
+            <button onclick="loadCatalogPreview('hollywood', this)" class="cat-btn flex-shrink-0 text-white/70 hover:text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">Hollywood</button>
+            <button onclick="loadCatalogPreview('bollywood', this)" class="cat-btn flex-shrink-0 text-white/70 hover:text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">Bollywood</button>
+            <button onclick="loadCatalogPreview('tollywood', this)" class="cat-btn flex-shrink-0 text-white/70 hover:text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">Tollywood</button>
+            <button onclick="loadCatalogPreview('korean', this)" class="cat-btn flex-shrink-0 text-white/70 hover:text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">Korean Series</button>
+            <button onclick="loadCatalogPreview('cartoons', this)" class="cat-btn flex-shrink-0 text-white/70 hover:text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">Cartoons &amp; Anime</button>
+        </div>
+
+        <!-- Dynamic TMDB Grid (2 cols on small mobile, 3 on larger mobile, 6 on desktop) -->
+        <div id="preview-grid" class="reveal grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 relative z-10">
+            <!-- Populated by TMDB JS -->
+        </div>
+    </section>
+
+    <!-- LIVE TV CHANNELS & STREAMING SECTION -->
+    <section id="channels" class="py-16 sm:py-24 bg-[#050505] border-y border-white/10 relative overflow-hidden">
+        <div class="ambient-light-red absolute -bottom-24 left-1/4 w-[320px] h-[320px] sm:w-[500px] sm:h-[400px] rounded-full opacity-45"></div>
+
+        <div class="max-w-6xl mx-auto px-4 sm:px-8 relative z-10">
+            <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div>
+                    <div class="inline-flex items-center gap-2 bg-[#E50914]/15 border border-[#E50914]/35 px-3 py-1 rounded-full mb-3">
+                        <span class="w-2 h-2 rounded-full bg-[#E50914] animate-ping"></span>
+                        <span class="text-[11px] font-extrabold uppercase tracking-widest text-[#ff4d57]">Live Broadcast</span>
+                    </div>
+                    <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight">Live TV Channels included.</h2>
+                </div>
+                <p class="text-white/60 text-sm sm:text-base max-w-md">
+                    Not just on-demand movies and series — stream live sports, 24/7 movie networks, news, music, and kids TV channels right inside NetFilla.
+                </p>
+            </div>
+
+            <!-- Channel Categories Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="reveal spotlight-card ios-glass rounded-2xl p-5 border border-white/10">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-black uppercase tracking-wider text-white/50">Sports TV</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#E50914] text-white shadow-[0_0_12px_rgba(229,9,20,0.6)]">LIVE</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-1.5">Live Matches &amp; Sports</h3>
+                    <p class="text-xs sm:text-sm text-white/60 leading-relaxed">Cricket, football, UFC, and motorsport channels streaming live in HD without cable.</p>
+                </div>
+
+                <div class="reveal spotlight-card ios-glass rounded-2xl p-5 border border-white/10" style="transition-delay: 60ms;">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-black uppercase tracking-wider text-white/50">Cinema 24/7</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#E50914] text-white shadow-[0_0_12px_rgba(229,9,20,0.6)]">LIVE</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-1.5">Non-Stop Movie Channels</h3>
+                    <p class="text-xs sm:text-sm text-white/60 leading-relaxed">Hollywood, Hindi, and South Indian movie networks playing back-to-back hits all day.</p>
+                </div>
+
+                <div class="reveal spotlight-card ios-glass rounded-2xl p-5 border border-white/10" style="transition-delay: 120ms;">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-black uppercase tracking-wider text-white/50">Kids &amp; Toons</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#E50914] text-white shadow-[0_0_12px_rgba(229,9,20,0.6)]">LIVE</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-1.5">Cartoon &amp; Anime Networks</h3>
+                    <p class="text-xs sm:text-sm text-white/60 leading-relaxed">Doraemon, Disney favourites, and round-the-clock kids TV channels in Hindi &amp; English.</p>
+                </div>
+
+                <div class="reveal spotlight-card ios-glass rounded-2xl p-5 border border-white/10" style="transition-delay: 180ms;">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-black uppercase tracking-wider text-white/50">Entertainment</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#E50914] text-white shadow-[0_0_12px_rgba(229,9,20,0.6)]">LIVE</span>
+                    </div>
+                    <h3 class="text-lg font-bold mb-1.5">News, Music &amp; Reality</h3>
+                    <p class="text-xs sm:text-sm text-white/60 leading-relaxed">Global &amp; regional entertainment channels accessible from one clean channel switcher.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TOP 10 SERIES SHOWCASE (Matches NetFilla Stroke Numbers) -->
+    <section class="py-14 sm:py-18 bg-black border-b border-white/10">
+        <div class="max-w-6xl mx-auto px-4 sm:px-8">
+            <div class="reveal flex items-center justify-between mb-6 sm:mb-8">
+                <div>
+                    <h2 class="text-xl sm:text-3xl font-black tracking-tight">Top 10 Series Today</h2>
+                    <p class="text-white/50 text-xs sm:text-sm mt-1">Full seasons, episode picker &amp; trailers built in</p>
+                </div>
+                <a href="https://www.mediafire.com/file/gyh3wyhr1moklxz/NetFilla.apk/file" target="_blank" rel="noopener noreferrer"
+                   class="text-xs sm:text-sm font-bold text-[#E50914] hover:underline flex items-center gap-1 flex-shrink-0">
+                    Watch Free
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </a>
+            </div>
+
+            <div id="top10-showcase" class="flex gap-5 sm:gap-6 overflow-x-auto no-scrollbar pb-4 pt-2">
+                <!-- Populated by TMDB JS -->
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY NETFILLA (FEATURES + HONEST DESCRIPTION) -->
+    <section id="features" class="py-16 sm:py-24 max-w-6xl mx-auto px-4 sm:px-8 relative">
+        <div class="ambient-light-white absolute top-0 left-1/2 -translate-x-1/2 w-[360px] h-[260px] rounded-full"></div>
+
+        <div class="reveal mb-10 sm:mb-12 relative z-10">
+            <span class="text-[#E50914] text-xs font-black tracking-[0.2em] uppercase block mb-2">Why Everyone Is Switching</span>
+            <h2 class="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-4">
+                Built to be the last free streaming app you install.
+            </h2>
+            <p class="text-white/65 text-sm sm:text-base max-w-2xl leading-relaxed">
+                Most "free" apps lock movies behind fake trials, broken links, or forced logins. NetFilla gives you a genuine cinema-grade dark UI, instant TMDB discovery across every industry, full web series seasons, and live TV channels — completely free.
+            </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4 sm:gap-5 relative z-10">
+            <div class="reveal spotlight-card ios-glass rounded-3xl p-6 sm:p-7 flex flex-col justify-between min-h-[210px]">
+                <div class="w-11 h-11 rounded-2xl bg-[#E50914]/15 border border-[#E50914]/35 flex items-center justify-center text-[#E50914] mb-5 shadow-[0_0_20px_rgba(229,9,20,0.25)]">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg sm:text-xl font-bold mb-2">100% Free. Zero Login.</h3>
+                    <p class="text-sm text-white/60 leading-relaxed">
+                        No account creation, no monthly fee, no credit card. Install NetFilla and press play in seconds.
+                    </p>
+                </div>
+            </div>
+
+            <div class="reveal spotlight-card ios-glass rounded-3xl p-6 sm:p-7 flex flex-col justify-between min-h-[210px]" style="transition-delay: 80ms;">
+                <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-white mb-5">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="2" y1="12" x2="22" y2="12"></line>
+                        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg sm:text-xl font-bold mb-2">Every Industry + Live TV</h3>
+                    <p class="text-sm text-white/60 leading-relaxed">
+                        Hollywood, Bollywood, Tollywood, Korean, Indonesian, Punjabi, Cartoons, plus Live TV Channels in one place.
+                    </p>
+                </div>
+            </div>
+
+            <div class="reveal spotlight-card ios-glass rounded-3xl p-6 sm:p-7 flex flex-col justify-between min-h-[210px]" style="transition-delay: 160ms;">
+                <div class="w-11 h-11 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-center text-white mb-5">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg sm:text-xl font-bold mb-2">Continue Watching &amp; My List</h3>
+                    <p class="text-sm text-white/60 leading-relaxed">
+                        Save favourite films to My List and resume episodes right where you stopped — stored cleanly on your phone.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW TO INSTALL APK (3 CLEAN STEPS) -->
+    <section id="install" class="py-16 sm:py-20 bg-[#050505] border-y border-white/10">
+        <div class="max-w-5xl mx-auto px-4 sm:px-8">
+            <div class="reveal text-center max-w-2xl mx-auto mb-10 sm:mb-14">
+                <span class="text-[#E50914] text-xs font-black tracking-[0.2em] uppercase block mb-2">Quick Android Setup</span>
+                <h2 class="text-2xl sm:text-4xl font-black tracking-tight mb-3">Ready in under a minute.</h2>
+                <p class="text-white/60 text-sm sm:text-base">Install the official APK directly on your Android phone or tablet in three steps.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-4 sm:gap-6">
+                <div class="reveal spotlight-card ios-glass-light rounded-3xl p-6 relative">
+                    <span class="text-4xl font-black text-white/10 absolute top-5 right-6">01</span>
+                    <h3 class="text-lg font-bold mb-2 mt-1">Download NetFilla.apk</h3>
+                    <p class="text-sm text-white/60 leading-relaxed">
+                        Tap any Download button on this page to download <code class="text-white/90 font-semibold">NetFilla.apk</code> from MediaFire.
+                    </p>
+                </div>
+
+                <div class="reveal spotlight-card ios-glass-light rounded-3xl p-6 relative" style="transition-delay: 80ms;">
+                    <span class="text-4xl font-black text-white/10 absolute top-5 right-6">02</span>
+                    <h3 class="text-lg font-bold mb-2 mt-1">Allow Installation</h3>
+                    <p class="text-sm text-white/60 leading-relaxed">
+                        Tap the downloaded APK file. If Android asks, turn on <em>"Allow from this source"</em> in Settings.
+                    </p>
+                </div>
+
+                <div class="reveal spotlight-card ios-glass-light rounded-3xl p-6 relative" style="transition-delay: 160ms;">
+                    <span class="text-4xl font-black text-white/10 absolute top-5 right-6">03</span>
+                    <h3 class="text-lg font-bold mb-2 mt-1">Stream Totally Free</h3>
+                    <p class="text-sm text-white/60 leading-relaxed">
+                        Open NetFilla, tap Get Started, and watch movies, series, cartoons &amp; live TV channels immediately.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="py-16 sm:py-20 max-w-3xl mx-auto px-4 sm:px-8">
+        <div class="reveal mb-8 sm:mb-10 text-center">
+            <h2 class="text-2xl sm:text-3xl font-black tracking-tight">Frequently Asked Questions</h2>
+        </div>
+
+        <div class="reveal space-y-3" id="faq-list">
+            <div class="ios-glass rounded-2xl overflow-hidden">
+                <button onclick="toggleFaq(this)" class="w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base">
+                    <span>Is NetFilla really 100% free with no login?</span>
+                    <svg class="faq-icon w-5 h-5 flex-shrink-0 text-white/60 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="faq-body hidden px-5 sm:px-6 pb-5 text-sm text-white/65 leading-relaxed">
+                    Yes. There is no subscription, no hidden paywall, and no account registration. Download the APK and start streaming right away.
+                </div>
+            </div>
+
+            <div class="ios-glass rounded-2xl overflow-hidden">
+                <button onclick="toggleFaq(this)" class="w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base">
+                    <span>Does it include movies, web series, and live TV channels?</span>
+                    <svg class="faq-icon w-5 h-5 flex-shrink-0 text-white/60 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="faq-body hidden px-5 sm:px-6 pb-5 text-sm text-white/65 leading-relaxed">
+                    Yes — you get movies and web series across Hollywood, Bollywood, Tollywood, Korean, Indonesian, and Punjabi cinema, plus Cartoons (Doraemon &amp; Disney) and Live TV Channels.
+                </div>
+            </div>
+
+            <div class="ios-glass rounded-2xl overflow-hidden">
+                <button onclick="toggleFaq(this)" class="w-full px-5 sm:px-6 py-4 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base">
+                    <span>Which Android devices can run NetFilla?</span>
+                    <svg class="faq-icon w-5 h-5 flex-shrink-0 text-white/60 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+                </button>
+                <div class="faq-body hidden px-5 sm:px-6 pb-5 text-sm text-white/65 leading-relaxed">
+                    NetFilla.apk runs smoothly on any Android smartphone or tablet using Android 7.0 or newer.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FINAL DOWNLOAD CTA BANNER -->
+    <section class="py-12 sm:py-20 px-4 sm:px-8">
+        <div class="reveal max-w-5xl mx-auto relative rounded-[28px] sm:rounded-[32px] overflow-hidden border border-white/15 shadow-[0_0_70px_rgba(229,9,20,0.25)]">
+            <img id="cta-backdrop" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-35">
+            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/80 to-black/60"></div>
+            <div class="ambient-light-red absolute -bottom-16 left-1/2 -translate-x-1/2 w-[360px] h-[220px] rounded-full"></div>
+
+            <div class="relative z-10 px-5 sm:px-8 py-14 sm:py-20 text-center flex flex-col items-center">
+                <span class="font-akira text-xl sm:text-3xl text-[#E50914] mb-3 drop-shadow-[0_0_18px_rgba(229,9,20,0.65)]">NetFilla</span>
+                <h2 class="text-2xl sm:text-5xl font-black tracking-tight max-w-2xl mb-4">
+                    The free movie app you’ve been waiting for is here.
+                </h2>
+                <p class="text-white/70 text-sm sm:text-base max-w-lg mb-8">
+                    Every movie, TV series, cartoon, and live TV channel in one place — completely free on Android.
+                </p>
+
+                <a href="https://www.mediafire.com/file/gyh3wyhr1moklxz/NetFilla.apk/file" target="_blank" rel="noopener noreferrer"
+                   class="btn-download bg-[#E50914] hover:bg-[#d10812] active:scale-[0.98] text-white font-bold px-8 sm:px-10 py-4 rounded-2xl flex items-center gap-3 text-sm sm:text-lg transition-all shadow-[0_0_40px_rgba(229,9,20,0.6)]">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="7 10 12 15 17 10"></polyline>
+                        <line x1="12" y1="15" x2="12" y2="3"></line>
+                    </svg>
+                    <span>Download NetFilla.apk</span>
+                </a>
+                <span class="text-xs text-white/45 mt-4 font-medium">Direct MediaFire APK • Totally Free</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t border-white/10 py-8 sm:py-10 px-4 sm:px-8">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/45 text-center sm:text-left">
+            <div class="flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 4L9 20L15 4L20 20" stroke="#E50914" stroke-width="4"/>
+                </svg>
+                <span class="font-bold text-white/80">NetFilla</span>
+                <span>•</span>
+                <span>Posters &amp; metadata powered by TMDB</span>
+            </div>
+            <div class="flex items-center gap-5">
+                <a href="#catalog" class="hover:text-white transition-colors">Catalog</a>
+                <a href="#channels" class="hover:text-white transition-colors">Live TV</a>
+                <a href="#install" class="hover:text-white transition-colors">Install</a>
+                <a href="https://www.mediafire.com/file/gyh3wyhr1moklxz/NetFilla.apk/file" target="_blank" rel="noopener noreferrer" class="text-[#E50914] font-bold hover:underline">Download APK</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- STICKY MOBILE BOTTOM DOWNLOAD BAR (Shown only on mobile screens) -->
+    <div class="fixed bottom-0 left-0 right-0 z-50 md:hidden px-3 pb-3 pt-2 pointer-events-none">
+        <div class="ios-glass-heavy rounded-2xl p-2.5 flex items-center justify-between gap-3 pointer-events-auto shadow-[0_-4px_30px_rgba(0,0,0,0.85)] border border-white/15">
+            <div class="flex items-center gap-2.5 pl-1 min-w-0">
+                <div class="w-9 h-9 rounded-xl bg-[#E50914]/15 border border-[#E50914]/40 flex items-center justify-center flex-shrink-0">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                        <path d="M4 4L9 20L15 4L20 20" stroke="#E50914" stroke-width="4"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <p class="text-xs font-black text-white truncate">NetFilla APK</p>
+                    <p class="text-[10px] text-white/60 truncate">Movies • Series • Live TV (Free)</p>
+                </div>
+            </div>
+            <a href="https://www.mediafire.com/file/gyh3wyhr1moklxz/NetFilla.apk/file" target="_blank" rel="noopener noreferrer"
+               class="btn-download flex-shrink-0 bg-[#E50914] active:scale-95 text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 shadow-[0_0_20px_rgba(229,9,20,0.55)]">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Download</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        const API_KEY = "15d2ea6d0dc1d476efbca3eba2b9bbfb";
+        const IMG_W500 = "https://image.tmdb.org/t/p/w500";
+        const BACKDROP_W1280 = "https://image.tmdb.org/t/p/w1280";
+
+        const endpoints = {
+            trending: `https://api.themoviedb.org/3/trending/all/day?api_key=${API_KEY}`,
+            topTV: `https://api.themoviedb.org/3/tv/top_rated?api_key=${API_KEY}`,
+            hollywood: `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&with_original_language=en&sort_by=popularity.desc`,
+            bollywood: `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&with_original_language=hi&sort_by=popularity.desc`,
+            tollywood: `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&with_original_language=te&sort_by=popularity.desc`,
+            korean: `https://api.themoviedb.org/3/discover/tv?api_key=${API_KEY}&with_original_language=ko&sort_by=popularity.desc`,
+            cartoons: `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&with_genres=16&sort_by=popularity.desc`
+        };
+
+        // Mobile Drawer Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const openIcon = document.getElementById('menu-icon-open');
+            const closeIcon = document.getElementById('menu-icon-close');
+            const isHidden = menu.classList.contains('hidden');
+
+            if (isHidden) {
+                menu.classList.remove('hidden');
+                menu.classList.add('flex');
+                openIcon.classList.add('hidden');
+                closeIcon.classList.remove('hidden');
+            } else {
+                menu.classList.add('hidden');
+                menu.classList.remove('flex');
+                openIcon.classList.remove('hidden');
+                closeIcon.classList.add('hidden');
+            }
+        }
+
+        // Cursor Spotlight Glow on Cards
+        document.querySelectorAll('.spotlight-card').forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            });
+        });
+
+        // 1. Hero Backdrop Rotator + Phone Mockup Hydration
+        let heroSlides = [];
+        let activeSlide = 0;
+        let usingSlot1 = true;
+
+        async function initHeroAndMarquee() {
+            try {
+                const [trendRes, tvRes] = await Promise.all([
+                    fetch(endpoints.trending),
+                    fetch(endpoints.topTV)
+                ]);
+                const trendData = await trendRes.json();
+                const tvData = await tvRes.json();
+
+                const validTrending = (trendData.results || []).filter(m => m.backdrop_path && m.poster_path);
+                const validTV = (tvData.results || []).filter(m => m.poster_path);
+
+                // Populate Hero Slides
+                heroSlides = validTrending.slice(0, 5);
+                if (heroSlides.length > 0) {
+                    applyHeroSlide(heroSlides[0], true);
+                    document.getElementById('cta-backdrop').src = BACKDROP_W1280 + heroSlides[heroSlides.length - 1].backdrop_path;
+
+                    setInterval(() => {
+                        activeSlide = (activeSlide + 1) % heroSlides.length;
+                        applyHeroSlide(heroSlides[activeSlide], false);
+                    }, 5500);
+                }
+
+                // Populate Phone Mockup Mini Posters
+                const miniGrid = document.getElementById('mockup-mini-posters');
+                miniGrid.innerHTML = validTV.slice(0, 3).map(m => `
+                    <div class="aspect-[2/3] rounded-md overflow-hidden border border-white/10">
+                        <img src="${IMG_W500 + m.poster_path}" alt="${(m.name || m.title || '').replace(/"/g, '&quot;')}" class="w-full h-full object-cover">
+                    </div>
+                `).join('');
+
+                // Populate Double Marquee
+                buildMarquee('marquee-row-1', validTrending.slice(0, 10));
+                buildMarquee('marquee-row-2', validTV.slice(0, 10));
+
+                // Populate Top 10 Showcase
+                const top10El = document.getElementById('top10-showcase');
+                top10El.innerHTML = validTV.slice(0, 10).map((m, i) => `
+                    <div class="flex-shrink-0 flex items-end relative w-[148px] sm:w-[165px] group">
+                        <span class="text-stroke-num group-hover:scale-105 transition-transform origin-bottom-left z-0">${i + 1}</span>
+                        <div class="relative z-10 -ml-5 w-[112px] sm:w-[125px] aspect-[2/3] rounded-xl overflow-hidden border border-white/10 group-hover:border-[#E50914]/60 group-hover:shadow-[0_0_25px_rgba(229,9,20,0.35)] transition-all shadow-xl bg-[#111]">
+                            <img src="${IMG_W500 + m.poster_path}" alt="${(m.name || '').replace(/"/g, '&quot;')}" class="w-full h-full object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-2.5">
+                                <span class="text-[11px] font-bold leading-tight line-clamp-2">${m.name || m.title}</span>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+            } catch (err) {
+                console.error('TMDB init error:', err);
+            }
+        }
+
+        function applyHeroSlide(item, instant) {
+            const bg1 = document.getElementById('hero-backdrop-1');
+            const bg2 = document.getElementById('hero-backdrop-2');
+            const title = item.title || item.name || 'Trending Now';
+
+            document.getElementById('hero-movie-name').textContent = title;
+            document.getElementById('mockup-hero-title').textContent = title;
+            document.getElementById('mockup-hero-img').src = IMG_W500 + item.poster_path;
+
+            if (instant) {
+                bg1.src = BACKDROP_W1280 + item.backdrop_path;
+                bg1.style.opacity = '0.72';
+                usingSlot1 = true;
+                return;
+            }
+
+            if (usingSlot1) {
+                bg2.src = BACKDROP_W1280 + item.backdrop_path;
+                bg2.onload = () => {
+                    bg2.style.opacity = '0.72';
+                    bg1.style.opacity = '0';
+                };
+            } else {
+                bg1.src = BACKDROP_W1280 + item.backdrop_path;
+                bg1.onload = () => {
+                    bg1.style.opacity = '0.72';
+                    bg2.style.opacity = '0';
+                };
+            }
+            usingSlot1 = !usingSlot1;
+        }
+
+        function buildMarquee(containerId, items) {
+            const el = document.getElementById(containerId);
+            if (!items.length) return;
+            const combined = [...items, ...items];
+            el.innerHTML = combined.map(m => `
+                <div class="w-[105px] sm:w-[145px] flex-shrink-0 aspect-[2/3] rounded-xl overflow-hidden border border-white/10 hover:border-[#E50914]/50 bg-[#111] transition-colors">
+                    <img src="${IMG_W500 + m.poster_path}" loading="lazy" alt="${(m.title || m.name || '').replace(/"/g, '&quot;')}" class="w-full h-full object-cover opacity-90 hover:opacity-100 transition-opacity">
+                </div>
+            `).join('');
+        }
+
+        // 2. Interactive Catalog Preview
+        async function loadCatalogPreview(category, btnEl) {
+            if (btnEl) {
+                document.querySelectorAll('.cat-btn').forEach(b => {
+                    b.className = 'cat-btn flex-shrink-0 text-white/70 hover:text-white px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all';
+                });
+                btnEl.className = 'cat-btn flex-shrink-0 bg-white text-black px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shadow-[0_0_16px_rgba(255,255,255,0.25)]';
+            }
+
+            const grid = document.getElementById('preview-grid');
+            grid.innerHTML = Array(12).fill('<div class="aspect-[2/3] rounded-xl bg-white/5 animate-pulse"></div>').join('');
+
+            try {
+                const res = await fetch(endpoints[category]);
+                const data = await res.json();
+                const items = (data.results || []).filter(m => m.poster_path).slice(0, 12);
+
+                grid.innerHTML = items.map(m => {
+                    const title = m.title || m.name || 'Untitled';
+                    const year = (m.release_date || m.first_air_date || '').slice(0, 4);
+                    const rating = m.vote_average ? m.vote_average.toFixed(1) : 'HD';
+                    return `
+                        <div class="poster-card group relative rounded-xl overflow-hidden border border-white/10 bg-[#111] shadow-lg">
+                            <img src="${IMG_W500 + m.poster_path}" loading="lazy" alt="${title.replace(/"/g, '&quot;')}" class="w-full aspect-[2/3] object-cover">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-end p-2.5 sm:p-3">
+                                <span class="text-[10px] font-bold text-[#E50914] uppercase tracking-wider mb-0.5">${year ? year + ' • ' : ''}★ ${rating}</span>
+                                <h4 class="text-xs sm:text-sm font-bold leading-snug line-clamp-2 text-white">${title}</h4>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch (err) {
+                grid.innerHTML = '<p class="col-span-full text-white/50 text-sm">Could not load preview right now.</p>';
+            }
+        }
+
+        // 3. Subtle Mouse Tilt on Phone Mockup (Desktop only)
+        const phone = document.getElementById('phone-mockup');
+        if (window.matchMedia('(pointer: fine)').matches && phone) {
+            phone.addEventListener('mousemove', (e) => {
+                const rect = phone.getBoundingClientRect();
+                const x = (e.clientX - rect.left) / rect.width - 0.5;
+                const y = (e.clientY - rect.top) / rect.height - 0.5;
+                phone.style.transform = `perspective(1000px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg)`;
+            });
+            phone.addEventListener('mouseleave', () => {
+                phone.style.transform = 'perspective(1000px) rotateY(0deg) rotateX(0deg)';
+            });
+        }
+
+        // 4. FAQ Accordion
+        function toggleFaq(btn) {
+            const body = btn.nextElementSibling;
+            const icon = btn.querySelector('.faq-icon');
+            const isHidden = body.classList.contains('hidden');
+
+            document.querySelectorAll('.faq-body').forEach(b => b.classList.add('hidden'));
+            document.querySelectorAll('.faq-icon').forEach(i => i.style.transform = 'rotate(0deg)');
+
+            if (isHidden) {
+                body.classList.remove('hidden');
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // 5. Scroll Reveal Observer
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Init
+        initHeroAndMarquee();
+        loadCatalogPreview('trending');
+    </script>
+</body>
+</html>
